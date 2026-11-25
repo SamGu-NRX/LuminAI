@@ -13,6 +13,28 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const handleTransition = async (
+  e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
+  href: string,
+  router: ReturnType<typeof useRouter>,
+) => {
+  e.preventDefault();
+  const body = document.querySelector("body");
+
+  // console.log("[TransitionLink] Adding .page-transition class");
+  body?.classList.add("page-transition");
+
+  await sleep(500);
+
+  // console.log("[TransitionLink] Before router.push");
+  router.push(href);
+
+  await sleep(500);
+
+  // console.log("[TransitionLink] Removing .page-transition class");
+  body?.classList.remove("page-transition");
+};
+
 export const TransitionLink: React.FC<TransitionLinkProps> = ({
   children,
   href,
@@ -21,28 +43,13 @@ export const TransitionLink: React.FC<TransitionLinkProps> = ({
 }) => {
   const router = useRouter();
 
-  const handleTransition = async (
-    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
-  ) => {
-    e.preventDefault();
-    const body = document.querySelector("body");
-
-    // console.log("[TransitionLink] Adding .page-transition class");
-    body?.classList.add("page-transition");
-
-    await sleep(500);
-
-    // console.log("[TransitionLink] Before router.push");
-    router.push(href);
-
-    await sleep(500);
-
-    // console.log("[TransitionLink] Removing .page-transition class");
-    body?.classList.remove("page-transition");
-  };
-
   return (
-    <Link {...props} href={href} onClick={handleTransition} className={className}>
+    <Link
+      {...props}
+      href={href}
+      onClick={(e) => handleTransition(e, href, router)}
+      className={className}
+    >
       {children}
     </Link>
   );
